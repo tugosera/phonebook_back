@@ -1,0 +1,6 @@
+@phonebook_back_HostAddress = http://localhost:5135
+
+GET {{phonebook_back_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
