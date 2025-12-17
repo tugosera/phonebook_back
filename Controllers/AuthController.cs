@@ -52,7 +52,7 @@ public class AuthController : ControllerBase
              return BadRequest("Wrong password");
 
         string token = CreateToken(user);
-        return Ok(token);
+        return Ok(new { token, user = new { id = user.Id, username = user.Username, role = user.Role } });
     }
     
     [HttpPost("login-anonymous")]
@@ -68,7 +68,7 @@ public class AuthController : ControllerBase
         await _context.SaveChangesAsync();
         
         string token = CreateToken(user);
-        return Ok(token);
+        return Ok(new { token, user = new { id = user.Id, username = user.Username, role = user.Role } });
     }
 
     private string CreateToken(User user)
@@ -81,7 +81,7 @@ public class AuthController : ControllerBase
         };
 
         // Use a key from config or fallback (Development only!)
-        var keyVal = _configuration.GetSection("AppSettings:Token").Value ?? "super secret key for development only longer string needed";
+        var keyVal = _configuration.GetSection("AppSettings:Token").Value ?? "this is a very secure key that is long enough for hmac sha512 algorithm to work correctly without issues";
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(keyVal));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha512Signature);
 

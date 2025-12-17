@@ -25,9 +25,17 @@ public class ContactsController : ControllerBase
     public async Task<ActionResult<IEnumerable<Contact>>> GetContacts()
     {
         var userId = GetUserId();
+        
+        // Get IDs of contacts shared with this user
+        var sharedContactIds = await _context.SharedResources
+            .Where(s => s.TargetUserId == userId && s.ResourceType == "Contact")
+            .Select(s => s.ResourceId)
+            .ToListAsync();
+        
+        // Return contacts owned by user OR shared with user
         return await _context.Contacts
             .Include(c => c.Details)
-            .Where(c => c.UserId == userId)
+            .Where(c => c.UserId == userId || sharedContactIds.Contains(c.Id))
             .ToListAsync();
     }
 
